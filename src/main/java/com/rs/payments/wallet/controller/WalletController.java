@@ -10,10 +10,10 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.math.BigDecimal;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/wallets")
@@ -45,5 +45,31 @@ public class WalletController {
     public ResponseEntity<Wallet> createWallet(@Valid @RequestBody CreateWalletRequest request) {
         Wallet wallet = walletService.createWalletForUser(request.getUserId());
         return ResponseEntity.ok(wallet);
+    }
+    @PostMapping("/{id}/deposit")
+    public ResponseEntity<Void> deposit(@PathVariable UUID id, @RequestParam BigDecimal amount) {
+        walletService.deposit(id, amount);
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/{id}/withdraw")
+    public ResponseEntity<Void> withdraw(@PathVariable UUID id, @RequestParam BigDecimal amount) {
+        walletService.withdraw(id, amount);
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/transfer")
+    public ResponseEntity<Void> transfer(
+            @RequestParam UUID fromWalletId,
+            @RequestParam UUID toWalletId,
+            @RequestParam BigDecimal amount) {
+
+        walletService.transfer(fromWalletId, toWalletId, amount);
+        return ResponseEntity.ok().build();
+    }
+    @GetMapping("/{id}/balance")
+    public ResponseEntity<BigDecimal> getBalance(@PathVariable UUID id) {
+        Wallet wallet = walletService.getWallet(id);
+        return ResponseEntity.ok(wallet.getBalance());
     }
 }

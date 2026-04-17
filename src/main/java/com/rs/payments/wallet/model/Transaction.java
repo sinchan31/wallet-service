@@ -48,4 +48,9 @@ public class Transaction {
 
     @Schema(description = "Description of the transaction", example = "Payment for services")
     private String description;
+    public Transaction(Wallet wallet, BigDecimal amount, TransactionType type) {
+        this.wallet = wallet;
+        this.amount = amount;
+        this.type = type;
+    }
 }
